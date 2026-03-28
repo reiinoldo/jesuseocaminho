@@ -42,6 +42,42 @@ function initGame() {
 
     // Controles do teclado
     const keys = {};
+    
+    // Controle de videogame
+    let gamepad = null;
+    let crossButtonPressed = false; // Previne múltiplos triggers
+
+    window.addEventListener('gamepadconnected', (e) => {
+        gamepad = e.gamepad;
+        messageElement.textContent = `🎮 Controle conectado: ${gamepad.id}`;
+        console.log('Gamepad conectado:', gamepad.id);
+    });
+
+    window.addEventListener('gamepaddisconnected', (e) => {
+        gamepad = null;
+        messageElement.textContent = 'Controle desconectado';
+        console.log('Gamepad desconectado');
+    });
+
+    // Função para ler inputs do gamepad
+    function getGamepadInput() {
+        if (!gamepad) return { left: false, right: false, jump: false, cross: false };
+        
+        const gamepads = navigator.getGamepads();
+        const gp = gamepads[gamepad.index];
+        
+        if (!gp) return { left: false, right: false, jump: false, cross: false };
+        
+        // Direcional e analógico esquerdo
+        const left = gp.buttons[14]?.pressed || gp.axes[0] < -0.5; // D-pad esquerda ou stick esquerdo
+        const right = gp.buttons[15]?.pressed || gp.axes[0] > 0.5;  // D-pad direita ou stick esquerdo
+        
+        // Botões: A/X (pular) e Y/Triangle (cruz)
+        const jump = gp.buttons[0]?.pressed || gp.buttons[1]?.pressed; // A ou B
+        const cross = gp.buttons[2]?.pressed || gp.buttons[3]?.pressed; // X ou Y
+        
+        return { left, right, jump, cross };
+    }
 
     window.addEventListener('keydown', (e) => {
         // Prevenir comportamento padrão de setas e espaço
@@ -243,15 +279,34 @@ function initGame() {
 
     // Função para atualizar física do jogador
     function updatePlayer() {
-        // Movimento horizontal
-        if (keys['ArrowLeft']) {
+        // Ler inputs do gamepad
+        const gamepadInput = getGamepadInput();
+        
+        // Tecla especial T ou botão do gamepad para mostrar a cruz
+        if (gamepadInput.cross && !crossButtonPressed && !game.crossVisible) {
+            game.crossVisible = true;
+            cross.visible = true;
+            messageElement.textContent = '✝️ A Cruz apareceu! Agora você pode atravessar!';
+            crossButtonPressed = true;
+        } else if (!gamepadInput.cross) {
+            crossButtonPressed = false;
+        }
+        
+        // Movimento horizontal (teclado ou gamepad)
+        if (keys['ArrowLeft'] || gamepadInput.left) {
             player.velocityX = -player.speed;
             player.direction = -1;
-        } else if (keys['ArrowRight']) {
+        } else if (keys['ArrowRight'] || gamepadInput.right) {
             player.velocityX = player.speed;
             player.direction = 1;
         } else {
             player.velocityX = 0;
+        }
+        
+        // Pular (teclado ou gamepad)
+        if ((keys['Space'] || gamepadInput.jump) && player.onGround) {
+            player.velocityY = player.jumpPower;
+            player.onGround = false;
         }
         
         // Aplicar gravidade
@@ -366,7 +421,16 @@ function initGame() {
             ctx.fillStyle = '#fff';
             ctx.font = 'bold 18px Arial';
             ctx.textAlign = 'center';
-            ctx.fillText('Tente chegar do outro lado... ou pressione T', canvas.width / 2, 25);
+            const controlText = gamepad ? 'Aperte X/Y para a Cruz' : 'Pressione T para a Cruz';
+            ctx.fillText(`Tente chegar do outro lado... ou ${controlText}`, canvas.width / 2, 25);
+        }
+        
+        // Indicador de controle conectado
+        if (gamepad) {
+            ctx.fillStyle = 'rgba(0, 200, 0, 0.8)';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'right';
+            ctx.fillText('🎮 Controle conectado', canvas.width - 10, 20);
         }
         
         game.animationFrame++;
@@ -380,7 +444,7 @@ function initGame() {
     }
 
     // Iniciar o jogo
-    messageElement.textContent = 'Use as setas para mover e Espaço para pular. Tente atravessar!';
+    messageElement.textContent = 'Use as setas/analógico para mover e Espaço/A para pular. Conecte um controle para jogar!';
     
     // Dar foco ao body para capturar eventos de teclado
     document.body.focus();
