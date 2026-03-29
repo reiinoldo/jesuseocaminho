@@ -46,6 +46,7 @@ function initGame() {
     // Controle de videogame
     let gamepad = null;
     let crossButtonPressed = false; // Previne múltiplos triggers
+    let tKeyPressed = false; // Previne múltiplos triggers da tecla T
 
     window.addEventListener('gamepadconnected', (e) => {
         gamepad = e.gamepad;
@@ -87,11 +88,17 @@ function initGame() {
         
         keys[e.code] = true;
         
-        // Tecla T para mostrar a cruz
-        if (e.code === 'KeyT' && !game.crossVisible) {
-            game.crossVisible = true;
-            cross.visible = true;
-            messageElement.textContent = '✝️ A Cruz apareceu! Agora você pode atravessar!';
+        // Tecla T para toggle da cruz
+        if (e.code === 'KeyT' && !tKeyPressed) {
+            tKeyPressed = true;
+            game.crossVisible = !game.crossVisible;
+            cross.visible = !cross.visible;
+            
+            if (cross.visible) {
+                messageElement.textContent = '✝️ A Cruz apareceu! Agora você pode atravessar!';
+            } else {
+                messageElement.textContent = '❌ A Cruz desapareceu! Pressione T novamente.';
+            }
         }
         
         // Espaço para pular
@@ -108,6 +115,11 @@ function initGame() {
         }
         
         keys[e.code] = false;
+        
+        // Reset do flag da tecla T
+        if (e.code === 'KeyT') {
+            tKeyPressed = false;
+        }
     });
 
     // Função para desenhar montanha
@@ -282,11 +294,17 @@ function initGame() {
         // Ler inputs do gamepad
         const gamepadInput = getGamepadInput();
         
-        // Tecla especial T ou botão do gamepad para mostrar a cruz
-        if (gamepadInput.cross && !crossButtonPressed && !game.crossVisible) {
-            game.crossVisible = true;
-            cross.visible = true;
-            messageElement.textContent = '✝️ A Cruz apareceu! Agora você pode atravessar!';
+        // Botão do gamepad para toggle da cruz
+        if (gamepadInput.cross && !crossButtonPressed) {
+            game.crossVisible = !game.crossVisible;
+            cross.visible = !cross.visible;
+            
+            if (cross.visible) {
+                messageElement.textContent = '✝️ A Cruz apareceu! Agora você pode atravessar!';
+            } else {
+                messageElement.textContent = '❌ A Cruz desapareceu! Aperte X/Y novamente.';
+            }
+            
             crossButtonPressed = true;
         } else if (!gamepadInput.cross) {
             crossButtonPressed = false;
@@ -352,7 +370,8 @@ function initGame() {
             player.velocityY = 0;
             player.onGround = true;
             if (!cross.visible) {
-                messageElement.textContent = '❌ Você não pode atravessar sozinho! Pressione T para a Cruz.';
+                const controlText = gamepad ? 'X/Y' : 'T';
+                messageElement.textContent = `❌ Você não pode atravessar sozinho! Pressione ${controlText} para a Cruz.`;
             }
         } else {
             player.onGround = false;
@@ -421,8 +440,8 @@ function initGame() {
             ctx.fillStyle = '#fff';
             ctx.font = 'bold 18px Arial';
             ctx.textAlign = 'center';
-            const controlText = gamepad ? 'Aperte X/Y para a Cruz' : 'Pressione T para a Cruz';
-            ctx.fillText(`Tente chegar do outro lado... ou ${controlText}`, canvas.width / 2, 25);
+            const controlText = gamepad ? 'X/Y' : 'T';
+            ctx.fillText(`Tente chegar do outro lado... ou aperte ${controlText} para a Cruz`, canvas.width / 2, 25);
         }
         
         // Indicador de controle conectado
@@ -443,6 +462,42 @@ function initGame() {
         requestAnimationFrame(gameLoop);
     }
 
+    // Função para reiniciar o jogo
+    function restartGame() {
+        // Reset do jogador
+        player.x = 100;
+        player.y = 250;
+        player.velocityX = 0;
+        player.velocityY = 0;
+        player.onGround = true;
+        player.direction = 1;
+        
+        // Reset da cruz
+        cross.visible = false;
+        
+        // Reset do estado do jogo
+        game.crossVisible = false;
+        game.playerReachedJesus = false;
+        game.animationFrame = 0;
+        
+        // Reset das teclas
+        for (let key in keys) {
+            keys[key] = false;
+        }
+        tKeyPressed = false;
+        crossButtonPressed = false;
+        
+        // Mensagem inicial
+        messageElement.textContent = 'Jogo reiniciado! Use as setas para mover e Espaço para pular.';
+        
+        // Dar foco ao canvas
+        canvas.focus();
+    }
+    
+    // Botão de reiniciar
+    const restartButton = document.getElementById('restartButton');
+    restartButton.addEventListener('click', restartGame);
+    
     // Iniciar o jogo
     messageElement.textContent = 'Use as setas/analógico para mover e Espaço/A para pular. Conecte um controle para jogar!';
     
