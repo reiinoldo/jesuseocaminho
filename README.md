@@ -2,17 +2,37 @@
 
 Um jogo/animação interativa em HTML5 Canvas que ilustra a mensagem bíblica de João 14:6 - "Jesus disse: Eu sou o caminho, a verdade e a vida."
 
+## 🌐 Jogar Online
+
+**▶️ [Clique aqui para jogar agora!](https://reiinoldo.github.io/jesuseocaminho/)**
+
+Acesse o jogo diretamente no seu navegador sem precisar baixar nada!
+
 ## 📖 Sobre o Projeto
 
 Este projeto é uma demonstração visual e interativa que mostra como não conseguimos atravessar o abismo entre nós e Deus por nossos próprios esforços, mas apenas através de Jesus Cristo, simbolizado pela cruz.
 
 ## 🎮 Como Jogar
 
-1. **Abra o arquivo `index.html`** em qualquer navegador moderno
-2. **Controles:**
-   - **← →** (Setas): Mover o personagem para esquerda/direita
-   - **Espaço**: Pular
-   - **T**: Fazer aparecer a cruz (o caminho)
+**Online:** [Acesse o jogo no GitHub Pages](https://reiinoldo.github.io/jesuseocaminho/)
+
+**Local:** Abra o arquivo `index.html` em qualquer navegador moderno
+
+### Controles:
+
+**⌨️ Teclado:**
+- **← →** (Setas): Mover o personagem para esquerda/direita
+- **Espaço**: Pular
+- **T**: Mostrar/Ocultar a cruz (o caminho)
+
+**🎮 Controle de Videogame:**
+- **Analógico Esquerdo** ou **D-Pad**: Mover para esquerda/direita
+- **Botão A** (Xbox) / **X** (PlayStation): Pular
+- **Botão X** (Xbox) / **Quadrado** (PlayStation): Mostrar/Ocultar a cruz
+
+**🔄 Outras Funcionalidades:**
+- **Botão Reiniciar**: Clique para recomeçar o jogo a qualquer momento
+- **Toggle da Cruz**: Pressione T (ou X/Y no controle) novamente para esconder a cruz
 
 ## 🎯 Mecânica do Jogo
 
@@ -80,17 +100,30 @@ Depois acesse: `http://localhost:8000`
 - ✅ Detecção de colisão com plataformas
 - ✅ Sistema de mensagens contextual
 - ✅ Design responsivo
-- ✅ Controles intuitivos
+- ✅ Controles intuitivos de teclado e gamepad
+- ✅ **Suporte a controle de videogame** (Xbox, PlayStation, genéricos)
+- ✅ **Toggle da cruz** - aparecer/desaparecer a qualquer momento
+- ✅ **Botão de reiniciar** - recomeçar o jogo com um clique
 - ✅ Gráficos desenhados em Canvas
 - ✅ Efeitos visuais (sombras, gradientes, auréola)
+- ✅ Detecção automática de gamepad conectado/desconectado
+- ✅ Interface adaptativa (mostra instruções diferentes para teclado/controle)
 
 ## 📱 Compatibilidade
 
+**Navegadores:**
 - ✅ Chrome/Edge (recomendado)
 - ✅ Firefox
 - ✅ Safari
 - ✅ Opera
 - ℹ️ Requer JavaScript habilitado
+
+**Controles:**
+- ✅ Teclado (qualquer sistema operacional)
+- ✅ Controle Xbox (Windows, macOS, Linux)
+- ✅ Controle PlayStation (Windows, macOS, Linux)
+- ✅ Controles genéricos USB/Bluetooth
+- ℹ️ Gamepad API suportada em navegadores modernos
 
 ## 🤝 Contribuições
 
